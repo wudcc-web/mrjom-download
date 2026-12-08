@@ -1,0 +1,54 @@
+{
+  "name": "mrjom-download",
+  "productName": "MR.JOM Download",
+  "version": "3.0.0",
+  "description": "ดาวน์โหลดคลิปจากลิงก์ที่ความละเอียดต้นฉบับ พร้อมแดชบอร์ดเครือข่าย — macOS / Windows",
+  "author": "wudcc-web",
+  "license": "MIT",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "fetch-bins": "node scripts/fetch-bins.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "th.ac.wu.mrjomdownload",
+    "productName": "MR.JOM Download",
+    "copyright": "MR.JOM",
+    "directories": { "output": "dist" },
+    "files": ["src/**", "package.json"],
+    "extraResources": [
+      { "from": "bin/current", "to": "bin" },
+      { "from": "ui", "to": "ui" },
+      { "from": "build", "to": "build", "filter": ["icon.png", "tray.png", "tray@2x.png"] }
+    ],
+    "afterPack": "scripts/after-pack.js",
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.video",
+      "icon": "build/icon.icns",
+      "identity": null,
+      "artifactName": "MRJOM-Download-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": { "title": "MR.JOM Download ${version}" },
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico",
+      "artifactName": "MRJOM-Download-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MR.JOM Download",
+      "runAfterFinish": true
+    },
+    "publish": [{ "provider": "github", "owner": "wudcc-web", "repo": "mrjom-download", "releaseType": "release" }]
+  }
+}

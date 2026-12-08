@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR.JOM Download</title>
+<link rel="icon" href="/icon.png">
+<style>
+:root{
+  --bg:#0b0c10; --bg2:#101219; --panel:#14171f; --panel2:#191d27; --line:#232836; --line2:#2d3344;
+  --text:#eef0f5; --muted:#8a91a3; --dim:#5d6476;
+  --accent:#8b6cff; --accent2:#5b8cff; --accentSoft:rgba(139,108,255,.14);
+  --ok:#35c98a; --okSoft:rgba(53,201,138,.13); --err:#ff6b6b; --errSoft:rgba(255,107,107,.12); --warn:#f4b64a;
+  --r:14px; --r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Sukhumvit Set","Thonburi","Noto Sans Thai",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;background-attachment:fixed;
+  background-image:radial-gradient(1200px 500px at 85% -10%,rgba(91,140,255,.10),transparent 60%),radial-gradient(900px 400px at -10% 0%,rgba(139,108,255,.10),transparent 60%);}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{width:18px;height:18px;flex:none}
+
+.app{max-width:1280px;margin:0 auto;padding:22px 28px 40px;display:flex;flex-direction:column;gap:18px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 6px 20px rgba(139,108,255,.35)}
+.brand h1{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.brand p{font-size:12px;color:var(--muted)}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(53,201,138,.18)}
+.dot.off{background:var(--err);box-shadow:0 0 0 3px rgba(255,107,107,.18)}
+.iconbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:13px;transition:.15s}
+.iconbtn:hover{border-color:var(--line2);background:var(--panel2)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);}
+.card-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
+.card-h h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* input */
+.compose{padding:18px;display:flex;flex-direction:column;gap:14px}
+.inputwrap{position:relative;border:1px solid var(--line2);border-radius:12px;background:var(--bg);transition:.15s}
+.inputwrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accentSoft)}
+.inputwrap.drag{border-color:var(--accent);border-style:dashed;background:var(--accentSoft)}
+textarea{width:100%;min-height:76px;max-height:220px;resize:vertical;background:transparent;border:0;outline:0;padding:14px 16px 44px;font-size:15px;line-height:1.6}
+textarea::placeholder{color:var(--dim)}
+.inputbar{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.ghost{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;color:var(--muted);font-size:12px}
+.ghost:hover{background:var(--panel2);color:var(--text)}
+
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mode{text-align:left;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);display:flex;gap:12px;align-items:flex-start;transition:.15s}
+.mode:hover{border-color:var(--line2)}
+.mode.on{border-color:var(--accent);background:var(--accentSoft)}
+.mode .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--panel2);color:var(--muted)}
+.mode.on .ic{background:var(--accent);color:#fff}
+.mode b{display:block;font-size:13.5px;font-weight:600}
+.mode span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field{display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);height:42px;color:var(--muted);font-size:12.5px}
+.field select{background:transparent;border:0;outline:0;height:40px;padding:0 8px;color:var(--text);font-size:13px}
+.primary{margin-left:auto;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 22px;border-radius:11px;font-weight:600;font-size:14.5px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px rgba(110,110,255,.35);transition:.15s}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.primary:disabled{opacity:.45;transform:none;filter:none;cursor:default;box-shadow:none}
+
+/* previews */
+.previews{display:flex;flex-direction:column;gap:8px}
+.pv{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.thumb{width:96px;aspect-ratio:16/9;border-radius:7px;background:var(--panel2) center/cover no-repeat;flex:none;position:relative;overflow:hidden;display:grid;place-items:center;color:var(--dim)}
+.thumb .dur{position:absolute;right:4px;bottom:4px;font-size:10.5px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.75);color:#fff;font-family:var(--mono)}
+.pv .meta{flex:1;min-width:0}
+.ttl{font-weight:550;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--muted)}
+.tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);letter-spacing:.02em}
+.tag.q{color:#c8b9ff;background:var(--accentSoft);border-color:rgba(139,108,255,.35)}
+.tag.p{color:#fff}
+.skel{background:linear-gradient(90deg,var(--panel2),#22283a,var(--panel2));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;height:12px}
+@keyframes sh{to{background-position:-200% 0}}
+.x{padding:6px;border-radius:7px;color:var(--dim)} .x:hover{color:var(--text);background:var(--panel2)}
+.pv.err .sub{color:var(--err)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 18px}
+.stat{padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.stat small{display:block;color:var(--muted);font-size:11.5px}
+.stat b{display:block;font-size:22px;font-weight:650;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.side{display:flex;flex-direction:column;gap:18px;position:sticky;top:18px}
+.folder{margin:0 18px 18px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);display:flex;align-items:center;gap:10px}
+.folder .path{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.ver{padding:4px 18px 18px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--muted)}
+.ver div{display:flex;justify-content:space-between}
+.ver code{font-family:var(--mono);color:var(--text);font-size:12px}
+.note{margin:0 18px 18px;font-size:12px;color:var(--muted);line-height:1.6;padding:12px 14px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+
+/* queue */
+.qhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.tab{padding:6px 12px;border-radius:7px;font-size:12.5px;color:var(--muted)}
+.tab.on{background:var(--panel2);color:var(--text)}
+.tab i{font-style:normal;margin-left:5px;font-size:11px;color:var(--dim)}
+.list{display:flex;flex-direction:column}
+.job{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);transition:.15s}
+.job:last-child{border-bottom:0}
+.job:hover{background:rgba(255,255,255,.015)}
+.job .thumb{width:128px}
+.bar{height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+.job.processing .bar>i{background:linear-gradient(90deg,var(--warn),#ff9f43)}
+.job.queued .bar>i{width:0}
+.line2{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+.badge.done{background:var(--okSoft);color:var(--ok)}
+.badge.error{background:var(--errSoft);color:var(--err)}
+.badge.canceled{background:var(--panel2);color:var(--muted)}
+.errtxt{color:var(--err);font-size:12px;margin-top:6px;line-height:1.45}
+.files{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.files button{font-size:12px;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.files button:hover{color:var(--text);text-decoration:underline}
+.jact{display:flex;gap:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);font-size:12.5px;color:var(--text);white-space:nowrap}
+.btn:hover{border-color:var(--line2);background:var(--panel2)}
+.btn.icon{width:34px;padding:0;justify-content:center;color:var(--muted)}
+.btn.icon:hover{color:var(--text)}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty svg{width:44px;height:44px;color:var(--dim);margin-bottom:10px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px;font-weight:600}
+.spin{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+
+
+/* network */
+.net{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);gap:0}
+.net>div{padding:16px 18px;min-width:0}
+.net>div+div{border-left:1px solid var(--line)}
+.nh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.nh h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ok);padding:2px 8px;border-radius:99px;background:var(--okSoft)}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.rates{display:flex;gap:22px;margin-bottom:10px;flex-wrap:wrap}
+.rate small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.rate small i{width:8px;height:8px;border-radius:2px}
+.rate b{font-size:26px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rate b em{font-style:normal;font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+.rate.sm b{font-size:18px}
+#spec{width:100%;height:178px;display:block;border-radius:10px;background:radial-gradient(120% 90% at 50% 50%,#121626,#0b0d14);border:1px solid var(--line)}
+.speclegend{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--dim)}
+.st-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.st-box{padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.st-box small{display:block;font-size:11.5px;color:var(--muted)}
+.st-box b{display:block;font-size:28px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.st-box b em{font-style:normal;font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
+.st-box.down b{background:linear-gradient(90deg,#a48bff,#6f9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st-box.up b{background:linear-gradient(90deg,#3fe0c0,#35c98a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st-box.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentSoft)}
+.lat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.lat div{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:11px;color:var(--muted)}
+.lat b{display:block;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.strow{display:flex;align-items:center;gap:10px}
+.strow .meta2{font-size:11.5px;color:var(--dim);flex:1;min-width:0;line-height:1.4}
+.sthist{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;height:30px;margin-top:14px;padding-top:4px;border-top:1px dashed var(--line)}
+.sthist i{flex:1;max-width:16px;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#a48bff,#5b8cff);opacity:.75;min-height:2px}
+.kv{display:flex;flex-direction:column;gap:0}
+.kv>div{display:flex;justify-content:space-between;gap:12px;padding:6.5px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.kv>div:last-child{border-bottom:0}
+.kv span{color:var(--muted);white-space:nowrap}
+.kv code,.kv b{font-family:var(--mono);font-size:12px;color:var(--text);font-weight:500;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kv b{font-family:var(--font);font-size:12.5px}
+.kv .copy{cursor:pointer}.kv .copy:hover{color:var(--accent)}
+.ipbig{font-family:var(--mono);font-size:21px;font-weight:600;letter-spacing:-.01em;cursor:pointer;display:block;margin:-2px 0 2px}
+.ipbig:hover{color:#c8b9ff}
+.ipsub{font-size:12px;color:var(--muted);margin-bottom:8px}
+.membar{height:5px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:4px}
+.membar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+@media (max-width:1180px){.net{grid-template-columns:1fr 1fr}.net>div:nth-child(2){border-left:0}.net>div+div{border-top:1px solid var(--line)}}
+@media (max-width:760px){.net{grid-template-columns:1fr}.net>div+div{border-left:0}}
+
+
+/* bandwidth (monitor style) */
+:root{--in:#6cc96c;--inFill:rgba(108,201,108,.30);--out:#3fb8a6;--outFill:rgba(63,184,166,.32)}
+.bw{padding:16px 18px 18px;border-bottom:1px solid var(--line)}
+.bwhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bwtitle{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+.bwtitle .sep{color:var(--dim)}
+.bwtitle #bwName{color:var(--text);border-bottom:1px dashed var(--line2)}
+.bwic{width:16px;height:16px;color:var(--in)}
+.bwnote{font-size:12px;color:var(--muted)}
+.seg.sm button{height:28px;font-size:12px;padding:0 12px;flex:none}
+.bwgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bwpanel{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 10px 12px}
+.bwpanel canvas{width:100%;height:230px;display:block;cursor:crosshair}
+.bwleg{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.bwleg i{width:16px;height:12px;border-radius:2px}
+.bwleg span{color:var(--muted);font-size:14px}
+.bwleg b{font-size:24px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-left:4px}
+.bwsub{text-align:center;font-size:11.5px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+.net{grid-template-columns:1fr 1fr}
+@media (max-width:980px){.bwgrid{grid-template-columns:1fr}}
+
+/* desktop shell */
+body.mac .top{padding-left:64px}
+.top{-webkit-app-region:drag;user-select:none}
+.top button,.top a,.top .pill{-webkit-app-region:no-drag}
+.updbar{display:none;align-items:center;justify-content:center;gap:12px;padding:9px 16px;background:linear-gradient(90deg,rgba(139,108,255,.25),rgba(91,140,255,.25));border-bottom:1px solid rgba(139,108,255,.4);font-size:13px}
+.updbar.on{display:flex}
+.updbar button{padding:5px 12px;border-radius:8px;background:#fff;color:#1a1530;font-weight:600;font-size:12.5px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:100%;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:.25s ease;z-index:11;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{display:flex;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer header h3{font-size:16px;font-weight:600;flex:1}
+.drawer .body{padding:20px 22px;display:flex;flex-direction:column;gap:22px;overflow:auto}
+.set label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.set p{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.set .row{display:flex;gap:8px}
+.set input[type=text],.set select{flex:1;width:100%;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);outline:0}
+.set input:focus,.set select:focus{border-color:var(--accent)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:3px}
+.seg button{flex:1;height:32px;border-radius:7px;color:var(--muted);font-size:13px}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.set label.switch{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:500}
+.set .row .btn{height:40px}
+.switch input{display:none}
+.switch i{width:40px;height:23px;border-radius:99px;background:var(--line2);position:relative;transition:.2s;flex:none}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+i{background:var(--accent)}
+.switch input:checked+i::after{left:20px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;padding:11px 16px;border-radius:11px;background:#1f2431;border:1px solid var(--line2);font-size:13px;transition:.25s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:var(--dim);font-size:11.5px;margin-top:4px}
+
+@media (max-width:980px){.grid{grid-template-columns:1fr}.side{position:static}.modes{grid-template-columns:1fr}.job{grid-template-columns:96px minmax(0,1fr)}.job .thumb{width:96px}.jact{grid-column:2}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.3 12.5 3.5 3.5 0 0 0 6.5 19z"/><path d="m9.5 14 2 2 3.5-4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></symbol>
+</svg>
+
+<div class="updbar" id="updbar"></div>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img src="/icon.png" alt="">
+      <div><h1>MR.JOM Download</h1><p>ดาวน์โหลดคลิปความละเอียดต้นฉบับ · งานสื่อสารองค์กร มหาวิทยาลัยวลัยลักษณ์</p></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="conn">กำลังเชื่อมต่อ…</span></div>
+    <button class="iconbtn" id="openSettings"><svg><use href="#i-gear"/></svg>ตั้งค่า</button>
+  </header>
+
+
+  <section class="card" style="overflow:hidden">
+    <div class="bw">
+      <div class="bwhead">
+        <span class="bwtitle">Bandwidth <span class="sep">-</span> <svg class="bwic"><use href="#i-cloud"/></svg><span id="bwName">Internet</span></span>
+        <span class="live">สด</span>
+        <div class="spacer"></div>
+        <span class="bwnote" id="bwJobs"></span>
+        <div class="seg sm" id="bwRange"><button data-v="5m">5 นาที</button><button data-v="1h" class="on">1 ชั่วโมง</button><button data-v="24h">24 ชั่วโมง</button></div>
+      </div>
+      <div class="bwgrid">
+        <div class="bwpanel"><canvas id="cIn" data-k="rx"></canvas>
+          <div class="bwleg"><i style="background:var(--in)"></i><span>Inbound</span><b id="vIn">0 bps</b></div>
+          <div class="bwsub" id="sIn"></div></div>
+        <div class="bwpanel"><canvas id="cOut" data-k="tx"></canvas>
+          <div class="bwleg"><i style="background:var(--out)"></i><span>Outbound</span><b id="vOut">0 bps</b></div>
+          <div class="bwsub" id="sOut"></div></div>
+      </div>
+    </div>
+    <div class="net">
+    <div>
+      <div class="nh"><h2>ความเร็วอินเทอร์เน็ต</h2><div class="spacer"></div><span style="font-size:11.5px;color:var(--dim)" id="stWhen"></span></div>
+      <div class="st-big">
+        <div class="st-box down" id="stDownBox"><small>ดาวน์โหลด</small><b id="stDown">–<em>Mbps</em></b></div>
+        <div class="st-box up" id="stUpBox"><small>อัปโหลด</small><b id="stUp">–<em>Mbps</em></b></div>
+      </div>
+      <div class="lat">
+        <div>Ping<b id="stPing">–</b></div>
+        <div>Jitter<b id="stJit">–</b></div>
+        <div>ขณะโหลดหนัก<b id="stLoad">–</b></div>
+      </div>
+      <div class="strow">
+        <button class="primary" id="stGo" style="margin:0;height:40px;padding:0 18px;font-size:13.5px"><svg><use href="#i-gauge"/></svg><span id="stGoLbl">วัดความเร็ว</span></button>
+        <div class="meta2" id="stMeta">วัดกับเซิร์ฟเวอร์ Cloudflare ที่ใกล้ที่สุด ใช้เวลาประมาณ 25 วินาที</div>
+      </div>
+      <div class="sthist" id="stHist" title="ผลดาวน์โหลดย้อนหลัง"></div>
+    </div>
+    <div>
+      <div class="nh"><h2>IP และการเชื่อมต่อ</h2><div class="spacer"></div><button class="x" id="niRefresh" title="รีเฟรช"><svg style="width:15px;height:15px"><use href="#i-retry"/></svg></button></div>
+      <span class="ipbig" id="pubIp" title="คลิกเพื่อคัดลอก">–</span>
+      <div class="ipsub" id="ispLbl">กำลังตรวจสอบ…</div>
+      <div class="kv" id="netKv"></div>
+    </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <main style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <section class="card">
+        <div class="compose">
+          <div class="inputwrap" id="drop">
+            <textarea id="links" placeholder="วางลิงก์คลิปที่นี่ — ใส่ได้หลายลิงก์ (ขึ้นบรรทัดใหม่หรือเว้นวรรค)"></textarea>
+            <div class="inputbar">
+              <div class="chips"><span class="chip">YouTube</span><span class="chip">Facebook</span><span class="chip">TikTok</span><span class="chip">Instagram</span><span class="chip">X</span><span class="chip">Vimeo</span><span class="chip">+1,000 เว็บ</span></div>
+              <button class="ghost" id="paste"><svg><use href="#i-paste"/></svg>วางจากคลิปบอร์ด</button>
+            </div>
+          </div>
+
+          <div class="previews" id="previews"></div>
+
+          <div class="modes" id="modes">
+            <button class="mode" data-mode="best"><div class="ic"><svg><use href="#i-film"/></svg></div><div><b>ต้นฉบับสูงสุด</b><span>ความละเอียดสูงสุดที่ต้นทางมี (ถึง 4K/8K) ไม่บีบอัดซ้ำ</span></div></button>
+            <button class="mode" data-mode="edit"><div class="ic"><svg><use href="#i-cut"/></svg></div><div><b>พร้อมตัดต่อ</b><span>Premiere / Final Cut เปิดได้ทันที แปลงเป็น ProRes เฉพาะเมื่อจำเป็น</span></div></button>
+            <button class="mode" data-mode="audio"><div class="ic"><svg><use href="#i-wave"/></svg></div><div><b>เสียงอย่างเดียว</b><span>ไฟล์ WAV จากเสียงคุณภาพสูงสุดของต้นทาง</span></div></button>
+          </div>
+
+          <div class="actions">
+            <div class="field">ล็อกอินผ่าน
+              <select id="browser">
+                <option value="none">ไม่ใช้ (คลิปสาธารณะ)</option>
+                <option value="chrome">Chrome</option><option value="safari">Safari</option><option value="edge">Edge</option><option value="brave">Brave</option><option value="firefox">Firefox</option>
+              </select>
+            </div>
+            <span style="font-size:12px;color:var(--dim)">ใช้กับคลิปที่ต้องล็อกอินก่อนดู เช่น กลุ่มปิด, IG</span>
+            <button class="primary" id="go" disabled><svg><use href="#i-down"/></svg><span id="goLabel">ดาวน์โหลด</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="qhead">
+          <div class="tabs" id="tabs">
+            <button class="tab on" data-f="all">ทั้งหมด<i id="c-all"></i></button>
+            <button class="tab" data-f="active">กำลังทำ<i id="c-active"></i></button>
+            <button class="tab" data-f="done">เสร็จแล้ว<i id="c-done"></i></button>
+            <button class="tab" data-f="error">ไม่สำเร็จ<i id="c-error"></i></button>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="clear"><svg><use href="#i-trash"/></svg>ล้างรายการที่จบแล้ว</button>
+        </div>
+        <div class="list" id="list"></div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-h"><h2>ภาพรวม</h2></div>
+        <div class="stats">
+          <div class="stat"><small>กำลังดำเนินการ</small><b id="s-active">0</b></div>
+          <div class="stat"><small>เสร็จวันนี้</small><b id="s-today">0</b></div>
+          <div class="stat"><small>ดาวน์โหลดทั้งหมด</small><b id="s-bytes">0 B</b></div>
+          <div class="stat"><small>พื้นที่ว่าง</small><b id="s-free">–</b></div>
+        </div>
+        <div class="folder">
+          <svg style="color:var(--muted)"><use href="#i-folder"/></svg>
+          <div class="path" id="outPath" title=""></div>
+          <button class="btn" id="openFolder">เปิด</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>ระบบ</h2></div>
+        <div class="kv" id="sysKv" style="padding:12px 18px 4px"></div>
+        <div class="ver" style="padding-top:10px">
+          <div><span>แอป</span><code id="v-app">–</code></div>
+          <div><span>yt-dlp</span><code id="v-ytdlp">–</code></div>
+          <div><span>FFmpeg</span><code id="v-ffmpeg">–</code></div>
+          <div><span>Runtime</span><code id="v-runtime">–</code></div>
+        </div>
+        <div class="note">อัปเดตตัวดาวน์โหลด (yt-dlp) อัตโนมัติวันละครั้ง และแจ้งเตือนเมื่อแอปมีเวอร์ชันใหม่ ไฟล์ "ต้นฉบับ" คือไฟล์คุณภาพสูงสุดที่แพลตฟอร์มเก็บไว้ ใช้เฉพาะคลิปที่หน่วยงานมีสิทธิ์ใช้งานหรือได้รับอนุญาต</div>
+      </section>
+    </aside>
+  </div>
+  <div class="foot">MR.JOM Download · ทำงานในเครื่องนี้ทั้งหมด ไม่ส่งไฟล์ออกนอกเครื่อง · ปิดหน้าต่างแล้วโปรแกรมยังทำงานต่อที่แถบเมนู/ถาดระบบ</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <header><h3>ตั้งค่า</h3><button class="x" id="closeSettings"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body">
+    <div class="set">
+      <label>โฟลเดอร์เก็บไฟล์</label>
+      <p>ไฟล์จะถูกแยกโฟลเดอร์ตามแพลตฟอร์ม (เปิด/ปิดได้ด้านล่าง)</p>
+      <div class="row"><input type="text" id="setOut"><button class="btn" id="choose">เลือก…</button></div>
+    </div>
+    <div class="set">
+      <label>โหมดเริ่มต้น</label>
+      <div class="seg" id="setMode"><button data-v="best">ต้นฉบับ</button><button data-v="edit">พร้อมตัดต่อ</button><button data-v="audio">เสียง</button></div>
+    </div>
+    <div class="set">
+      <label>ดาวน์โหลดพร้อมกัน</label>
+      <p>จำนวนคลิปที่โหลดพร้อมกันได้สูงสุด</p>
+      <div class="seg" id="setPar"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+    <div class="set">
+      <label class="switch"><input type="checkbox" id="setLogin"><i></i><span>เปิดโปรแกรมอัตโนมัติเมื่อเปิดเครื่อง (ซ่อนไว้ที่แถบเมนู/ถาดระบบ)</span></label>
+    </div>
+    <div class="set">
+      <label class="switch"><input type="checkbox" id="setOrg"><i></i><span>แยกโฟลเดอร์ตามแพลตฟอร์ม (YouTube, Facebook, …)</span></label>
+    </div>
+    <div class="set">
+      <label>อัปเดตตัวดาวน์โหลด</label>
+      <p>ถ้าเว็บไหนโหลดไม่ได้ ลองอัปเดตก่อน — แพลตฟอร์มเปลี่ยนระบบบ่อย</p>
+      <button class="btn" id="update"><svg><use href="#i-retry"/></svg><span>อัปเดต yt-dlp เดี๋ยวนี้</span></button>
+    </div>
+    <button class="primary" id="saveSettings" style="margin:4px 0 0;justify-content:center">บันทึกการตั้งค่า</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const api = async (path, data) => {
+  const r = await fetch(path, data === undefined ? {} : {method:'POST', headers:{'content-type':'application/json','x-wu-client':'1'}, body:JSON.stringify(data)});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtBytes = b => { if (b == null) return '–'; const u=['B','KB','MB','GB','TB']; let i=0; while (b>=1024 && i<u.length-1){b/=1024;i++} return (b>=100||i===0?b.toFixed(0):b.toFixed(1))+' '+u[i]; };
+const fmtDur = s => { if (!s) return ''; s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
+const fmtEta = s => s==null ? '' : s<60 ? `${Math.round(s)} วิ` : `${Math.floor(s/60)} นาที ${Math.round(s%60)} วิ`;
+const PLAT = {Youtube:'YouTube',Facebook:'Facebook',TikTok:'TikTok',Instagram:'Instagram',Twitter:'X',Vimeo:'Vimeo'};
+const plat = p => PLAT[p] || p || 'เว็บ';
+const MODE = {best:'ต้นฉบับ',edit:'พร้อมตัดต่อ',audio:'WAV'};
+let REVEAL = 'แสดงในโฟลเดอร์';
+const toast = (msg) => { const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2800); };
+
+let netType = '';
+let state = {jobs:[], settings:{}, versions:{}, stats:{}}, mode = 'best', filter = 'all', previews = new Map(), booted = false;
+
+// ---------- compose ----------
+const extract = t => [...new Set((t.match(/https?:\/\/[^\s"'<>]+/g) || []).map(u => u.replace(/[),.]+$/, '')))];
+let infoTimer;
+$('#links').addEventListener('input', () => { clearTimeout(infoTimer); infoTimer = setTimeout(syncPreviews, 350); });
+$('#paste').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); const el=$('#links'); el.value = (el.value.trim()+'\n'+t).trim(); syncPreviews(); }
+  catch { toast('เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ด — กด ⌘V ในช่องแทนได้'); }
+};
+const drop = $('#drop');
+['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('drag'); }));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('drag')));
+drop.addEventListener('drop', ev => { ev.preventDefault(); const t = ev.dataTransfer.getData('text/uri-list') || ev.dataTransfer.getData('text'); if (t) { const el=$('#links'); el.value=(el.value.trim()+'\n'+t).trim(); syncPreviews(); } });
+
+function syncPreviews() {
+  const urls = extract($('#links').value);
+  for (const u of [...previews.keys()]) if (!urls.includes(u)) previews.delete(u);
+  for (const u of urls) if (!previews.has(u)) {
+    const p = {url:u, loading:true}; previews.set(u, p);
+    api('/api/info', {url:u, browser:$('#browser').value})
+      .then(i => Object.assign(p, i, {loading:false}))
+      .catch(e => Object.assign(p, {loading:false, error:e.message}))
+      .finally(renderPreviews);
+  }
+  renderPreviews();
+}
+function renderPreviews() {
+  const items = [...previews.values()];
+  $('#previews').innerHTML = items.map(p => p.loading ? `
+    <div class="pv"><div class="thumb"></div><div class="meta"><div class="skel" style="width:60%"></div><div class="skel" style="width:30%;margin-top:8px;height:10px"></div></div></div>` : `
+    <div class="pv ${p.error?'err':''}">
+      <div class="thumb" style="${p.thumbnail?`background-image:url('${esc(p.thumbnail)}')`:''}">${p.thumbnail?'':'<svg><use href="#i-film"/></svg>'}${p.duration?`<span class="dur">${fmtDur(p.duration)}</span>`:''}</div>
+      <div class="meta">
+        <div class="ttl">${esc(p.error ? p.url : p.title)}</div>
+        <div class="sub">${p.error ? '⚠ '+esc(p.error) : `
+          <span class="tag p">${esc(plat(p.platform))}</span>
+          ${p.resolution?`<span class="tag q">${esc(p.resolution)}</span>`:''}
+          ${p.playlist?`<span class="tag q">เพลย์ลิสต์ ${p.count} คลิป</span>`:''}
+          ${p.uploader?`<span>${esc(p.uploader)}</span>`:''}`}
+        </div>
+      </div>
+      <button class="x" data-rm="${esc(p.url)}" title="เอาออก"><svg><use href="#i-x"/></svg></button>
+    </div>`).join('');
+  const n = items.filter(p => !p.error).length;
+  $('#go').disabled = n === 0;
+  $('#goLabel').textContent = n > 1 ? `ดาวน์โหลด ${n} ลิงก์` : 'ดาวน์โหลด';
+}
+$('#previews').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const u = b.dataset.rm; previews.delete(u);
+  $('#links').value = $('#links').value.split(/\s+/).filter(x => !x.startsWith(u)).join('\n');
+  renderPreviews();
+});
+
+function setMode(m) { mode = m; $$('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); }
+$('#modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b) setMode(b.dataset.mode); });
+
+$('#go').onclick = async () => {
+  const items = [...previews.values()].filter(p => !p.error).map(p => ({url:p.url, title:p.error?'':p.title, thumbnail:p.thumbnail, uploader:p.uploader, platform:p.platform, duration:p.duration, resolution:p.resolution, playlist:p.playlist}));
+  if (!items.length) return;
+  $('#go').disabled = true;
+  try {
+    await api('/api/download', {items, mode, browser:$('#browser').value});
+    previews.clear(); $('#links').value = ''; renderPreviews();
+    toast(`เพิ่ม ${items.length} รายการเข้าคิวแล้ว`);
+    setFilter('all'); refresh();
+  } catch (e) { toast('เพิ่มคิวไม่สำเร็จ: '+e.message); $('#go').disabled = false; }
+};
+$('#links').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#go').click(); });
+
+// ---------- queue ----------
+function setFilter(f) { filter = f; $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.f === f)); renderJobs(); }
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) setFilter(t.dataset.f); });
+const isActive = j => ['queued','running','processing'].includes(j.status);
+
+function renderJobs() {
+  const all = state.jobs;
+  const c = {all:all.length, active:all.filter(isActive).length, done:all.filter(j=>j.status==='done').length, error:all.filter(j=>j.status==='error'||j.status==='canceled').length};
+  for (const k in c) $('#c-'+k).textContent = c[k] || '';
+  const list = all.filter(j => filter==='all' || (filter==='active'&&isActive(j)) || (filter==='done'&&j.status==='done') || (filter==='error'&&(j.status==='error'||j.status==='canceled')));
+  if (!list.length) {
+    $('#list').innerHTML = `<div class="empty"><svg><use href="#i-inbox"/></svg><b>${filter==='all'?'ยังไม่มีรายการ':'ไม่มีรายการในหมวดนี้'}</b>${filter==='all'?'วางลิงก์ด้านบนแล้วกดดาวน์โหลด — กด ⌘↵ ก็ได้':''}</div>`;
+    return;
+  }
+  $('#list').innerHTML = list.map(j => {
+    const pct = Math.round(j.percent||0);
+    let right = '';
+    if (isActive(j)) right = `<button class="btn icon" data-act="cancel" data-id="${j.id}" title="ยกเลิก"><svg><use href="#i-x"/></svg></button>`;
+    else if (j.status==='done') right = `<button class="btn" data-act="reveal" data-path="${esc(j.files.at(-1)||'')}"><svg><use href="#i-folder"/></svg>${REVEAL}</button><button class="btn icon" data-act="remove" data-id="${j.id}" title="ลบออกจากรายการ"><svg><use href="#i-trash"/></svg></button>`;
+    else right = `<button class="btn" data-act="retry" data-id="${j.id}"><svg><use href="#i-retry"/></svg>ลองใหม่</button><button class="btn icon" data-act="remove" data-id="${j.id}" title="ลบออกจากรายการ"><svg><use href="#i-trash"/></svg></button>`;
+    const status = j.status==='done' ? `<span class="badge done">เสร็จแล้ว</span>` : j.status==='error' ? `<span class="badge error">ไม่สำเร็จ</span>` : j.status==='canceled' ? `<span class="badge canceled">ยกเลิก</span>` : '';
+    const prog = isActive(j) ? `
+      <div class="bar"><i style="width:${j.status==='queued'?0:Math.max(2,pct)}%"></i></div>
+      <div class="line2"><span class="st">${j.status==='queued'?'':'<svg class="spin" style="width:13px;height:13px"><use href="#i-spin"/></svg>'}${esc(j.stage)}${j.item?` · คลิป ${esc(j.item)}`:''}</span>
+      <span>${j.status==='queued'?'':pct+'%'}${j.speed?` · ${fmtBytes(j.speed)}/s`:''}${j.eta?` · เหลือ ${fmtEta(j.eta)}`:''}</span></div>` : '';
+    const files = j.status==='done' && j.files.length ? `<div class="files">${j.files.map(f=>`<button data-act="reveal" data-path="${esc(f)}" title="${esc(f)}">${esc(f.split('/').pop())}</button>`).join('')}</div>` : '';
+    const err = j.status==='error' && j.error ? `<div class="errtxt">${esc(j.error)}</div>` : '';
+    return `<div class="job ${j.status}">
+      <div class="thumb" style="${j.thumbnail?`background-image:url('${esc(j.thumbnail)}')`:''}">${j.thumbnail?'':'<svg><use href="#i-film"/></svg>'}${j.duration?`<span class="dur">${fmtDur(j.duration)}</span>`:''}</div>
+      <div style="min-width:0">
+        <div class="ttl" title="${esc(j.url)}">${esc(j.title)}</div>
+        <div class="sub"><span class="tag p">${esc(plat(j.platform))}</span><span class="tag">${MODE[j.mode]}</span>${j.resolution?`<span class="tag q">${esc(j.resolution)}</span>`:''}${status}${j.status==='done'&&j.bytes?`<span>${fmtBytes(j.bytes)}</span>`:''}</div>
+        ${prog}${files}${err}
+      </div>
+      <div class="jact">${right}</div>
+    </div>`;
+  }).join('');
+}
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const {act, id, path} = b.dataset;
+  try {
+    if (act === 'reveal') await api('/api/reveal', {path});
+    else await api(`/api/jobs/${id}/${act}`, {});
+    refresh();
+  } catch (err) { toast(err.message); }
+});
+$('#clear').onclick = async () => { await api('/api/clear', {}); refresh(); };
+
+// ---------- side ----------
+function renderSide() {
+  const s = state.stats, v = state.versions;
+  $('#s-active').textContent = s.active ?? 0;
+  $('#s-today').textContent = s.today ?? 0;
+  $('#s-bytes').textContent = fmtBytes(s.bytes ?? 0);
+  $('#s-free').textContent = fmtBytes(s.free);
+  $('#outPath').textContent = state.settings.outDir || '';
+  $('#outPath').title = state.settings.outDir || '';
+  for (const k of ['app','ytdlp','ffmpeg','runtime']) $('#v-'+k).textContent = v[k] || '–';
+}
+$('#openFolder').onclick = () => api('/api/reveal', {});
+
+// ---------- settings ----------
+let draft = {};
+const openDrawer = on => { $('#drawer').classList.toggle('on', on); $('#scrim').classList.toggle('on', on); };
+function fillSettings() {
+  draft = {...state.settings};
+  $('#setOut').value = draft.outDir;
+  $('#setOrg').checked = !!draft.organize;
+  $('#setLogin').checked = !!draft.openAtLogin;
+  $$('#setMode button').forEach(b => b.classList.toggle('on', b.dataset.v === draft.mode));
+  $$('#setPar button').forEach(b => b.classList.toggle('on', +b.dataset.v === draft.parallel));
+}
+$('#openSettings').onclick = () => { fillSettings(); openDrawer(true); };
+$('#closeSettings').onclick = $('#scrim').onclick = () => openDrawer(false);
+$('#setMode').onclick = e => { const b=e.target.closest('button'); if(!b) return; draft.mode=b.dataset.v; $$('#setMode button').forEach(x=>x.classList.toggle('on',x===b)); };
+$('#setPar').onclick = e => { const b=e.target.closest('button'); if(!b) return; draft.parallel=+b.dataset.v; $$('#setPar button').forEach(x=>x.classList.toggle('on',x===b)); };
+$('#choose').onclick = async () => { const r = await api('/api/choose-folder', {}); if (r.path) $('#setOut').value = r.path; };
+$('#saveSettings').onclick = async () => {
+  try {
+    const r = await api('/api/settings', {...draft, outDir:$('#setOut').value.trim(), organize:$('#setOrg').checked, openAtLogin:$('#setLogin').checked, browser:$('#browser').value});
+    state.settings = r.settings; setMode(r.settings.mode); renderSide(); openDrawer(false); toast('บันทึกแล้ว');
+  } catch (e) { toast(e.message); }
+};
+$('#update').onclick = async () => {
+  const b = $('#update'); b.disabled = true; b.querySelector('span').textContent = 'กำลังอัปเดต…';
+  try { const r = await api('/api/update', {}); state.versions = r.versions; renderSide(); toast(r.message || 'อัปเดตแล้ว'); }
+  catch (e) { toast(e.message); }
+  b.disabled = false; b.querySelector('span').textContent = 'อัปเดต yt-dlp เดี๋ยวนี้';
+};
+$('#browser').onchange = () => api('/api/settings', {browser:$('#browser').value}).catch(()=>{});
+
+
+// ---------- network ----------
+const mbps = bps => bps == null ? '–' : bps >= 1e9 ? (bps/1e9).toFixed(2) : bps >= 100e6 ? (bps/1e6).toFixed(0) : (bps/1e6).toFixed(1);
+const unitOf = bps => bps >= 1e9 ? 'Gbps' : 'Mbps';
+const setRate = (el, bps) => { el.innerHTML = `${mbps(bps)}<em>${unitOf(bps||0)}</em>`; };
+const fmtUp = s => { s=Math.floor(s); const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60); return (d?d+' วัน ':'')+(h?h+' ชม. ':'')+m+' นาที'; };
+const ago = t => { const s=(Date.now()-t)/1000; return s<60?'เมื่อสักครู่':s<3600?Math.floor(s/60)+' นาทีที่แล้ว':s<86400?Math.floor(s/3600)+' ชม.ที่แล้ว':new Date(t).toLocaleDateString('th-TH'); };
+
+
+// bandwidth charts
+let bwRange = '1h', bwHover = null;
+const fmtBps = (bps, d=2) => { bps = bps||0; if (bps < 1) return '0 bps'; const u=['bps','Kbps','Mbps','Gbps']; let i=0; while (bps>=1000 && i<3){bps/=1000;i++} return bps.toFixed(i?d:0)+' '+u[i]; };
+function niceTicks(max) {
+  if (max <= 0) max = 1e6;
+  const raw = max / 4, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(m=>m*pow).find(st => st >= raw);
+  return {step, top: Math.ceil(max/step)*step};
+}
+const hhmm = t => { const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+function drawBW(c, ser, key, col, fill) {
+  const dpr = window.devicePixelRatio||1, W = c.clientWidth, H = c.clientHeight;
+  if (!W) return;
+  if (c.width !== W*dpr || c.height !== H*dpr) { c.width = W*dpr; c.height = H*dpr; }
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L = 78, R = 10, T = 10, B = 24, pw = W-L-R, ph = H-T-B;
+  const pts = ser.pts || [], max = Math.max(0, ...pts.map(p=>p[key]*8));
+  const {step, top} = niceTicks(max*1.08);
+  const X = t => L + (t-ser.from)/(ser.to-ser.from)*pw, Y = v => T + ph - v/top*ph;
+  // plot bg + grid
+  g.fillStyle = '#0d1017'; g.fillRect(L,T,pw,ph);
+  g.font = '11px -apple-system,BlinkMacSystemFont,sans-serif'; g.fillStyle = '#8a91a3'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1;
+  for (let v=0; v<=top+1e-6; v+=step) {
+    const y = Math.round(Y(v))+.5; g.beginPath(); g.moveTo(L,y); g.lineTo(L+pw,y); g.stroke();
+    g.fillText(v===0 ? '0 bps' : fmtBps(v,1), L-8, y);
+  }
+  const xs = bwRange==='5m' ? 60e3 : bwRange==='1h' ? 600e3 : 3*3600e3;
+  const off = new Date().getTimezoneOffset()*60e3;
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let t = Math.ceil((ser.from-off)/xs)*xs+off; t <= ser.to; t += xs) {
+    const x = Math.round(X(t))+.5; g.beginPath(); g.moveTo(x,T); g.lineTo(x,T+ph); g.stroke();
+    g.fillText(hhmm(t), x, T+ph+6);
+  }
+  // series (break on gaps)
+  const segs = []; let cur = [];
+  for (const p of pts) { if (cur.length && p.t - cur.at(-1).t > ser.step*4) { segs.push(cur); cur = []; } cur.push(p); }
+  if (cur.length) segs.push(cur);
+  g.save(); g.beginPath(); g.rect(L,T,pw,ph); g.clip();
+  for (const sg of segs) {
+    g.beginPath(); g.moveTo(X(sg[0].t), Y(0));
+    for (const p of sg) g.lineTo(X(p.t), Y(p[key]*8));
+    g.lineTo(X(sg.at(-1).t), Y(0)); g.closePath(); g.fillStyle = fill; g.fill();
+    g.beginPath(); sg.forEach((p,i) => i ? g.lineTo(X(p.t), Y(p[key]*8)) : g.moveTo(X(p.t), Y(p[key]*8)));
+    g.strokeStyle = col; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke();
+  }
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1; g.strokeRect(L+.5,T+.5,pw-1,ph-1);
+  // hover
+  if (bwHover != null && pts.length) {
+    const t = ser.from + (bwHover - L)/pw*(ser.to-ser.from);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p.t-t) < Math.abs(best.t-t)) best = p;
+    const x = X(best.t), y = Y(best[key]*8);
+    if (x >= L && x <= L+pw) {
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([3,3]); g.beginPath(); g.moveTo(x+.5,T); g.lineTo(x+.5,T+ph); g.stroke(); g.setLineDash([]);
+      g.fillStyle = col; g.beginPath(); g.arc(x,y,4,0,Math.PI*2); g.fill();
+      const tx = `${new Date(best.t).toLocaleTimeString('th-TH',{hour12:false})}  ${fmtBps(best[key]*8)}`;
+      g.font = '600 12px -apple-system,sans-serif'; const tw = g.measureText(tx).width + 16;
+      const bx = Math.min(Math.max(x - tw/2, L+2), L+pw-tw-2), by = T+6;
+      g.fillStyle = 'rgba(20,23,31,.95)'; g.strokeStyle = 'rgba(255,255,255,.15)';
+      g.beginPath(); g.roundRect(bx,by,tw,24,6); g.fill(); g.stroke();
+      g.fillStyle = '#eef0f5'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(tx, bx+8, by+12);
+    }
+  }
+  return {max, avg: pts.length ? pts.reduce((a,p)=>a+p[key]*8,0)/pts.length : 0};
+}
+function drawBWAll() {
+  const ser = state.net?.series; if (!ser) return;
+  const a = drawBW($('#cIn'), ser, 'rx', '#6cc96c', 'rgba(108,201,108,.30)');
+  const b = drawBW($('#cOut'), ser, 'tx', '#3fb8a6', 'rgba(63,184,166,.32)');
+  const lbl = {'5m':'5 นาที','1h':'1 ชั่วโมง','24h':'24 ชั่วโมง'}[bwRange];
+  if (a) $('#sIn').textContent = `สูงสุด ${fmtBps(a.max)} · เฉลี่ย ${fmtBps(a.avg)} (${lbl})`;
+  if (b) $('#sOut').textContent = `สูงสุด ${fmtBps(b.max)} · เฉลี่ย ${fmtBps(b.avg)} (${lbl})`;
+}
+for (const id of ['#cIn','#cOut']) {
+  $(id).addEventListener('mousemove', e => { bwHover = e.offsetX; drawBWAll(); });
+  $(id).addEventListener('mouseleave', () => { bwHover = null; drawBWAll(); });
+}
+window.addEventListener('resize', drawBWAll);
+$('#bwRange').onclick = e => { const b = e.target.closest('button'); if (!b) return; bwRange = b.dataset.v; $$('#bwRange button').forEach(x=>x.classList.toggle('on',x===b)); refresh(); };
+
+function renderNet() {
+  const n = state.net; if (!n) return;
+  $('#vIn').textContent = fmtBps(n.now.rx*8); $('#vOut').textContent = fmtBps(n.now.tx*8);
+  $('#bwName').textContent = `Internet via ${netType || 'เครือข่าย'} (${n.iface || '-'})`;
+  $('#bwJobs').textContent = n.jobSpeed ? `โหลดคลิปอยู่ ${((n.jobSpeed)/1048576).toFixed(1)} MB/s` : '';
+  drawBWAll();
+  const sp = state.speed || {}, last = sp.last;
+  $('#stGo').disabled = !!sp.running;
+  $('#stGoLbl').textContent = sp.running ? ({ping:'วัด Ping…', down:'วัดดาวน์โหลด…', up:'วัดอัปโหลด…'}[sp.phase] || 'กำลังวัด…') : 'วัดความเร็ว';
+  $('#stDownBox').classList.toggle('on', sp.running && sp.phase==='down');
+  $('#stUpBox').classList.toggle('on', sp.running && sp.phase==='up');
+  if (sp.running && sp.phase==='down') setRate($('#stDown'), sp.live); else setRate($('#stDown'), last?.down);
+  if (sp.running && sp.phase==='up') setRate($('#stUp'), sp.live); else setRate($('#stUp'), last?.up);
+  const ms = v => v==null ? '–' : `${Math.round(v)} ms`;
+  $('#stPing').textContent = ms(last?.ping); $('#stJit').textContent = ms(last?.jitter); $('#stLoad').textContent = ms(last?.loaded);
+  $('#stWhen').textContent = last ? `ล่าสุด ${ago(last.at)}` : 'ยังไม่เคยวัด';
+  if (!sp.running && last) $('#stMeta').textContent = `เซิร์ฟเวอร์ Cloudflare ${last.server||''} · ${new Date(last.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}`;
+  const hs = (sp.history||[]).slice().reverse(), hmax = Math.max(1, ...hs.map(h=>h.down||0));
+  $('#stHist').innerHTML = hs.map(h => `<i style="height:${Math.max(8,(h.down||0)/hmax*100)}%" title="${mbps(h.down)} Mbps · ${new Date(h.at).toLocaleString('th-TH')}"></i>`).join('');
+}
+$('#stGo').onclick = async () => { await api('/api/speedtest', {}); refresh(); };
+
+const row = (k, v, copy) => v ? `<div><span>${k}</span>${copy?`<code class="copy" data-copy="${esc(v)}" title="คลิกเพื่อคัดลอก">${esc(v)}</code>`:`<b title="${esc(v)}">${esc(v)}</b>`}</div>` : '';
+async function loadNetInfo(force) {
+  try {
+    const {net:n, sys:s} = await (await fetch('/api/netinfo'+(force?'?refresh=1':''))).json();
+    netType = n.ifaceType || '';
+    $('#pubIp').textContent = n.publicIp || 'ออฟไลน์';
+    $('#pubIp').dataset.copy = n.publicIp || '';
+    $('#ispLbl').textContent = [n.isp, n.asn].filter(Boolean).join(' · ') || '–';
+    const loc = [n.city, n.region, n.country].filter(Boolean).join(', ');
+    $('#netKv').innerHTML = [
+      row('ตำแหน่งโดยประมาณ', loc),
+      row('IPv6 สาธารณะ', n.publicIpv6, true),
+      row('IP ในเครือข่าย', n.localIp, true),
+      row('Gateway / เราเตอร์', n.gateway, true),
+      row('การเชื่อมต่อ', [n.ifaceType, n.iface].filter(Boolean).join(' · ')),
+      row('ความเร็วลิงก์', n.link),
+      row('DNS', (n.dns||[]).join(', '), true),
+      row('Subnet mask', n.netmask),
+      row('MAC', n.mac, true),
+      row('Cloudflare edge', n.colo),
+    ].join('');
+    const used = s.memUsed, tot = s.memTotal;
+    $('#sysKv').innerHTML = [
+      row('เครื่อง', s.hostname), row('รุ่น', s.model), row('ระบบปฏิบัติการ', s.os), row('ซีพียู', s.cpu ? `${s.cpu} (${s.cores} คอร์)` : ''),
+      `<div style="display:block"><div style="display:flex;justify-content:space-between;border:0;padding:0"><span>หน่วยความจำ</span><b>${fmtBytes(used)} / ${fmtBytes(tot)}</b></div><div class="membar"><i style="width:${(used/tot*100).toFixed(0)}%"></i></div></div>`,
+      row('โหลดซีพียู (1/5/15 นาที)', (s.load||[]).map(x=>x.toFixed(2)).join(' / ')),
+      row('เปิดเครื่องมาแล้ว', fmtUp(s.uptime||0)),
+    ].join('');
+  } catch { $('#ispLbl').textContent = 'ตรวจสอบไม่สำเร็จ'; }
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (c && c.dataset.copy) { navigator.clipboard.writeText(c.dataset.copy).then(()=>toast('คัดลอก '+c.dataset.copy+' แล้ว')).catch(()=>{}); } });
+$('#niRefresh').onclick = () => { $('#ispLbl').textContent='กำลังตรวจสอบ…'; loadNetInfo(true); };
+loadNetInfo(false); setInterval(() => loadNetInfo(false), 60000);
+
+// ---------- loop ----------
+async function refresh() {
+  try {
+    state = await api('/api/state?range='+bwRange);
+    $('#dot').classList.remove('off'); $('#conn').textContent = 'พร้อมใช้งาน';
+    if (!booted) {
+      booted = true; setMode(state.settings.mode); $('#browser').value = state.settings.browser;
+      REVEAL = state.platform === 'darwin' ? 'แสดงใน Finder' : state.platform === 'win32' ? 'แสดงใน Explorer' : 'แสดงในโฟลเดอร์';
+      document.body.classList.toggle('mac', state.platform === 'darwin');
+    }
+    const u = state.appUpdate, ub = $('#updbar');
+    if (u && !ub.dataset.v) { ub.dataset.v = u.version; ub.innerHTML = `<span>มี MR.JOM Download เวอร์ชันใหม่ <b>${esc(u.version)}</b></span><button id="updGo">ดาวน์โหลด</button>`; ub.classList.add('on'); $('#updGo').onclick = () => api('/api/open-url', {url:u.url}); }
+    renderJobs(); renderSide(); renderNet();
+  } catch {
+    $('#dot').classList.add('off'); $('#conn').textContent = 'ระบบเบื้องหลังไม่ทำงาน';
+  }
+}
+setMode('best'); renderPreviews(); refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 800);
+$('#links').focus({preventScroll:true});
+</script>
+</body>
+</html>
