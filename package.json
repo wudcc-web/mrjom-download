@@ -19,24 +19,50 @@
     "appId": "th.ac.wu.mrjomdownload",
     "productName": "MR.JOM Download",
     "copyright": "MR.JOM",
-    "directories": { "output": "dist" },
-    "files": ["src/**", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "package.json"
+    ],
     "extraResources": [
-      { "from": "bin/current", "to": "bin" },
-      { "from": "ui", "to": "ui" },
-      { "from": "build", "to": "build", "filter": ["icon.png", "tray.png", "tray@2x.png"] }
+      {
+        "from": "bin/current",
+        "to": "bin"
+      },
+      {
+        "from": "ui",
+        "to": "ui"
+      },
+      {
+        "from": "build",
+        "to": "build",
+        "filter": [
+          "icon.png",
+          "tray.png",
+          "tray@2x.png"
+        ]
+      }
     ],
     "afterPack": "scripts/after-pack.js",
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.video",
       "icon": "build/icon.icns",
       "identity": null,
       "artifactName": "MRJOM-Download-${version}-mac-${arch}.${ext}"
     },
-    "dmg": { "title": "MR.JOM Download ${version}" },
+    "dmg": {
+      "title": "MR.JOM Download ${version}"
+    },
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "build/icon.ico",
       "artifactName": "MRJOM-Download-Setup-${version}-${arch}.${ext}"
     },
@@ -48,7 +74,6 @@
       "createStartMenuShortcut": true,
       "shortcutName": "MR.JOM Download",
       "runAfterFinish": true
-    },
-    "publish": [{ "provider": "github", "owner": "wudcc-web", "repo": "mrjom-download", "releaseType": "release" }]
+    }
   }
 }
