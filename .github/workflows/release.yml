@@ -8,6 +8,10 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "แนบไฟล์เข้า Release ที่มีอยู่แล้ว (ใส่ชื่อ tag เช่น v1.0.0) — เว้นว่างเพื่อบิลด์ทดสอบ"
+        required: false
 
 permissions:
   contents: write
@@ -28,12 +32,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Use release tag as app version
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
+      - name: Work out release tag & app version
+        id: rel
         shell: bash
         run: |
-          TAG="${{ github.event.release.tag_name || github.ref_name }}"
-          npm pkg set version="${TAG#v}"
+          TAG="${{ github.event.release.tag_name || inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ -n "$TAG" ]; then
+            # accepts v1.2.3, V.1.2.3, 1.2 ... → 1.2.3
+            VER=$(echo "$TAG" | grep -oE '[0-9]+(\.[0-9]+){0,2}' | head -1)
+            case "$VER" in *.*.*) ;; *.*) VER="$VER.0";; *) VER="$VER.0.0";; esac
+            npm pkg set version="$VER"
+            echo "app version: $VER"
+          fi
       - run: npm ci
       - name: Fetch yt-dlp + FFmpeg
         run: node scripts/fetch-bins.js ${{ matrix.arch }}
@@ -42,12 +53,12 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - name: Upload to GitHub Release
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/')
+        if: steps.rel.outputs.tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ github.event.release.tag_name || github.ref_name }}"
+          TAG="${{ steps.rel.outputs.tag }}"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MR.JOM Download $TAG" --notes "ดาวน์โหลดไฟล์ด้านล่างตามเครื่องของคุณ"
           shopt -s nullglob
           gh release upload "$TAG" dist/*.dmg dist/*-mac-*.zip dist/*.exe --clobber

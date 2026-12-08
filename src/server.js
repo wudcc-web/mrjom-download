@@ -330,7 +330,7 @@ async function startServer(o) {
         { headers: { accept: "application/vnd.github+json", "user-agent": "mrjom-download" }, signal: AbortSignal.timeout(8000) });
       if (!r.ok) return;
       const j = await r.json();
-      const latest = String(j.tag_name || "").replace(/^v/, "");
+      const latest = (String(j.tag_name || "").match(/\d+(\.\d+){0,2}/)?.[0] ?? "");
       const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
       appUpdate = latest && cmp(latest, VERSION) > 0 ? { version: latest, url: j.html_url } : null;
     } catch { /* offline */ }
