@@ -54,7 +54,7 @@
       "category": "public.app-category.video",
       "icon": "build/icon.icns",
       "identity": null,
-      "artifactName": "MRJOM-Download-${version}-mac-${arch}.${ext}"
+      "artifactName": "MRJOM-Download-mac-${arch}.${ext}"
     },
     "dmg": {
       "title": "MR.JOM Download ${version}"
@@ -64,7 +64,7 @@
         "nsis"
       ],
       "icon": "build/icon.ico",
-      "artifactName": "MRJOM-Download-Setup-${version}-${arch}.${ext}"
+      "artifactName": "MRJOM-Download-Setup-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,

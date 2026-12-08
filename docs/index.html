@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR.JOM Download — ดาวน์โหลดคลิปความละเอียดต้นฉบับ</title>
+<meta name="description" content="แอปดาวน์โหลดคลิปจากลิงก์ YouTube, Facebook, TikTok, Instagram และอีกกว่า 1,000 เว็บ ที่ความละเอียดต้นฉบับ สำหรับ macOS และ Windows">
+<meta property="og:title" content="MR.JOM Download">
+<meta property="og:description" content="ดาวน์โหลดคลิปความละเอียดต้นฉบับ พร้อมแดชบอร์ดเครือข่าย — macOS / Windows">
+<meta property="og:image" content="screenshot.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --bg:#0b0c10;--bg2:#101219;--panel:#14171f;--panel2:#1a1e29;--line:#232836;--line2:#2f3547;
+  --text:#eef0f5;--muted:#9097a8;--dim:#626a7d;--accent:#8b6cff;--accent2:#5b8cff;--ok:#35c98a;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Sukhumvit Set","Thonburi","Noto Sans Thai","Segoe UI",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1100px 520px at 80% -8%,rgba(91,140,255,.16),transparent 60%),radial-gradient(900px 480px at 0% 10%,rgba(139,108,255,.16),transparent 60%);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px}
+svg{width:20px;height:20px;flex:none}
+
+nav{display:flex;align-items:center;gap:12px;padding:22px 0}
+nav img{width:34px;height:34px;border-radius:9px}
+nav b{font-size:16px;font-weight:650}
+nav .sp{flex:1}
+nav a.lnk{font-size:14px;color:var(--muted);padding:8px 12px;border-radius:8px}
+nav a.lnk:hover{color:var(--text);background:var(--panel)}
+
+.hero{text-align:center;padding:54px 0 30px}
+.hero .appicon{width:112px;height:112px;border-radius:26px;box-shadow:0 18px 60px rgba(139,108,255,.45);margin-bottom:22px}
+.hero h1{font-size:clamp(36px,5.4vw,60px);font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.hero h1 span{background:linear-gradient(90deg,#b7a4ff,#7aa2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:660px;margin:16px auto 0}
+.cta{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:34px}
+.btn-main{display:inline-flex;align-items:center;gap:12px;padding:16px 30px;border-radius:14px;font-size:17px;font-weight:650;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 12px 34px rgba(110,110,255,.45);transition:.15s}
+.btn-main:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn-main small{display:block;font-size:12.5px;font-weight:500;opacity:.85}
+.btn-main svg{width:24px;height:24px}
+.cta .meta{font-size:13px;color:var(--dim)}
+.cta .others{font-size:13.5px;color:var(--muted)}
+.cta .others a{color:#b7a4ff;border-bottom:1px dashed rgba(183,164,255,.5)}
+
+.shot{margin:46px auto 0;max-width:1060px;border-radius:16px;border:1px solid var(--line2);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.02)}
+.shot .bar{display:flex;gap:7px;padding:11px 14px;background:#171a22;border-bottom:1px solid var(--line)}
+.shot .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.shot .bar i:nth-child(2){background:#febc2e}.shot .bar i:nth-child(3){background:#28c840}
+.shot img{display:block;width:100%}
+
+section{padding:76px 0 0}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:700;letter-spacing:-.02em;text-align:center}
+.sub{text-align:center;color:var(--muted);margin-top:8px}
+
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.dlc{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel),var(--bg2));display:flex;flex-direction:column;gap:6px;transition:.15s}
+.dlc.rec{border-color:var(--accent);box-shadow:0 0 0 4px rgba(139,108,255,.14)}
+.dlc .os{display:flex;align-items:center;gap:10px;font-weight:650;font-size:17px}
+.dlc .os svg{width:26px;height:26px}
+.dlc .chip{margin-left:auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(139,108,255,.18);color:#c8b9ff;display:none}
+.dlc.rec .chip{display:inline-block}
+.dlc p{font-size:13.5px;color:var(--muted)}
+.dlc .file{font-family:var(--mono);font-size:12px;color:var(--dim);word-break:break-all}
+.dlc a.get{margin-top:10px;display:flex;justify-content:center;align-items:center;gap:8px;padding:12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);font-weight:600;font-size:14.5px;transition:.15s}
+.dlc a.get:hover{border-color:var(--accent);background:rgba(139,108,255,.1)}
+.dlc.rec a.get{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.f{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.f .ic{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:rgba(139,108,255,.15);color:#c8b9ff;margin-bottom:14px}
+.f h3{font-size:16px;font-weight:650;margin-bottom:6px}
+.f p{font-size:14px;color:var(--muted)}
+
+.inst{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.ib{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.ib h3{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:650;margin-bottom:14px}
+.ib ol{padding-left:22px;display:flex;flex-direction:column;gap:10px;color:#cfd3de;font-size:14.5px}
+.ib ol li::marker{color:var(--accent);font-weight:700}
+.code{display:flex;align-items:center;gap:8px;margin-top:8px;padding:10px 10px 10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line2);font-family:var(--mono);font-size:12.5px;color:#d8dcf0}
+.code span{flex:1;overflow-x:auto;white-space:nowrap}
+.code button{border:0;cursor:pointer;padding:6px 10px;border-radius:7px;background:var(--panel2);color:var(--text);font:600 12px var(--font)}
+.code button:hover{background:var(--accent)}
+.note{margin-top:14px;font-size:13px;color:var(--muted);padding:12px 14px;border-radius:10px;background:rgba(244,182,74,.08);border:1px solid rgba(244,182,74,.25)}
+
+.faq{max-width:820px;margin:30px auto 0;display:flex;flex-direction:column;gap:10px}
+details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 20px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--muted);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px;color:var(--muted);font-size:14.5px}
+
+footer{margin-top:90px;padding:30px 0 40px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:var(--muted)} footer a:hover{color:var(--text)}
+
+@media (max-width:900px){.dl,.feat{grid-template-columns:1fr 1fr}.inst{grid-template-columns:1fr}}
+@media (max-width:620px){.dl,.feat{grid-template-columns:1fr}nav a.lnk.hide{display:none}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.9c-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6s1.8-.8 3.3-.8 2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.2zM14 5.2c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></symbol>
+  <symbol id="win" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.1 10.4 4v7.1H3zm0 13.8 7.4 1.1v-7H3zm8.3 1.2L21 21.5V13h-9.7zm0-16.2V11H21V2.5z"/></symbol>
+  <symbol id="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <nav>
+    <img src="icon.png" alt="">
+    <b>MR.JOM Download</b>
+    <div class="sp"></div>
+    <a class="lnk hide" href="#features">ความสามารถ</a>
+    <a class="lnk hide" href="#install">วิธีติดตั้ง</a>
+    <a class="lnk" href="https://github.com/wudcc-web/mrjom-download/releases" target="_blank" rel="noopener">ทุกเวอร์ชัน</a>
+  </nav>
+
+  <header class="hero">
+    <img class="appicon" src="icon.png" alt="ไอคอน MR.JOM Download">
+    <h1>ดาวน์โหลดคลิป<br><span>ความละเอียดต้นฉบับ</span></h1>
+    <p class="lead">วางลิงก์จาก YouTube, Facebook, TikTok, Instagram, X และอีกกว่า 1,000 เว็บ ได้ไฟล์คุณภาพสูงสุดที่ต้นทางมี ไม่บีบอัดซ้ำ พร้อมไฟล์สำหรับตัดต่อ และแดชบอร์ดเครือข่ายในตัว</p>
+    <div class="cta">
+      <a class="btn-main" id="mainBtn" href="#download"><svg><use href="#dl"/></svg><span><span id="mainLbl">ดาวน์โหลด</span><small id="mainSub">macOS · Windows</small></span></a>
+      <div class="meta" id="relMeta">กำลังโหลดข้อมูลเวอร์ชันล่าสุด…</div>
+      <div class="others" id="others"><a href="#download">ดูไฟล์สำหรับเครื่องอื่น</a></div>
+    </div>
+  </header>
+
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="screenshot.png" alt="หน้าจอแดชบอร์ด MR.JOM Download แสดงกราฟ Bandwidth Inbound และ Outbound"></div>
+
+  <section id="download">
+    <h2>เลือกไฟล์ตามเครื่องของคุณ</h2>
+    <p class="sub" id="dlSub">ฟรี · ไม่มีโฆษณา · ทำงานในเครื่องทั้งหมด</p>
+    <div class="dl">
+      <div class="dlc" data-k="mac-arm64">
+        <div class="os"><svg><use href="#apple"/></svg>Mac ชิป Apple<span class="chip">แนะนำสำหรับเครื่องนี้</span></div>
+        <p>M1, M2, M3, M4 — รวม Mac Studio, MacBook Air/Pro รุ่นใหม่</p>
+        <div class="file" data-f>MRJOM-Download-mac-arm64.dmg</div>
+        <a class="get" href="https://github.com/wudcc-web/mrjom-download/releases/latest/download/MRJOM-Download-mac-arm64.dmg"><svg><use href="#dl"/></svg>ดาวน์โหลด .dmg</a>
+      </div>
+      <div class="dlc" data-k="mac-x64">
+        <div class="os"><svg><use href="#apple"/></svg>Mac ชิป Intel<span class="chip">แนะนำสำหรับเครื่องนี้</span></div>
+        <p>Mac รุ่นก่อนปี 2020 · ดูได้ที่ เมนู  → About This Mac</p>
+        <div class="file" data-f>MRJOM-Download-mac-x64.dmg</div>
+        <a class="get" href="https://github.com/wudcc-web/mrjom-download/releases/latest/download/MRJOM-Download-mac-x64.dmg"><svg><use href="#dl"/></svg>ดาวน์โหลด .dmg</a>
+      </div>
+      <div class="dlc" data-k="win-x64">
+        <div class="os"><svg><use href="#win"/></svg>Windows<span class="chip">แนะนำสำหรับเครื่องนี้</span></div>
+        <p>Windows 10 / 11 (64-bit)</p>
+        <div class="file" data-f>MRJOM-Download-Setup-x64.exe</div>
+        <a class="get" href="https://github.com/wudcc-web/mrjom-download/releases/latest/download/MRJOM-Download-Setup-x64.exe"><svg><use href="#dl"/></svg>ดาวน์โหลด .exe</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>ทำอะไรได้บ้าง</h2>
+    <p class="sub">ออกแบบมาสำหรับงานสื่อสารองค์กรและงานตัดต่อ</p>
+    <div class="feat">
+      <div class="f"><div class="ic"><svg><use href="#film"/></svg></div><h3>คุณภาพต้นฉบับสูงสุด</h3><p>เลือกความละเอียดสูงสุดที่ต้นทางมีโดยอัตโนมัติ (ถึง 4K/8K) รวมภาพและเสียงโดยไม่บีบอัดซ้ำ</p></div>
+      <div class="f"><div class="ic"><svg><use href="#cut"/></svg></div><h3>พร้อมตัดต่อ</h3><p>ได้ไฟล์ที่ Premiere / Final Cut เปิดได้ทันที แปลงเป็น ProRes 422 HQ เฉพาะเมื่อต้นทางเป็น VP9/AV1</p></div>
+      <div class="f"><div class="ic"><svg><use href="#wave"/></svg></div><h3>เสียงอย่างเดียว</h3><p>แยกเสียงคุณภาพสูงสุดของต้นทางออกมาเป็นไฟล์ WAV สำหรับงานเสียงและพากย์</p></div>
+      <div class="f"><div class="ic"><svg><use href="#list"/></svg></div><h3>หลายลิงก์ในครั้งเดียว</h3><p>วางได้ทีละหลายลิงก์หรือทั้งเพลย์ลิสต์ ดูตัวอย่างก่อนโหลด มีคิว ความเร็ว เวลาที่เหลือ และประวัติ</p></div>
+      <div class="f"><div class="ic"><svg><use href="#chart"/></svg></div><h3>แดชบอร์ดเครือข่าย</h3><p>กราฟ Bandwidth Inbound/Outbound ย้อนหลังถึง 24 ชั่วโมง วัดความเร็วเน็ต ดู IP, ISP, Gateway และ DNS</p></div>
+      <div class="f"><div class="ic"><svg><use href="#bolt"/></svg></div><h3>พร้อมใช้ตลอด</h3><p>อยู่ที่แถบเมนู/ถาดระบบแม้ปิดหน้าต่าง เปิดเองเมื่อเปิดเครื่อง และอัปเดตตัวดาวน์โหลดอัตโนมัติทุกวัน</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>วิธีติดตั้ง</h2>
+    <p class="sub">แอปยังไม่ได้ลงทะเบียนกับ Apple / Microsoft ครั้งแรกจึงต้องอนุญาตหนึ่งครั้ง</p>
+    <div class="inst">
+      <div class="ib">
+        <h3><svg><use href="#apple"/></svg>macOS</h3>
+        <ol>
+          <li>เปิดไฟล์ <b>.dmg</b> แล้วลาก <b>MR.JOM Download</b> ไปไว้ในโฟลเดอร์ <b>Applications</b></li>
+          <li>เปิดแอป <b>Terminal</b> (กด ⌘ + Space พิมพ์ Terminal) วางคำสั่งนี้แล้วกด Enter ครั้งเดียว
+            <div class="code"><span id="xattr">xattr -cr "/Applications/MR.JOM Download.app"</span><button data-copy="xattr">คัดลอก</button></div>
+          </li>
+          <li>เปิดแอปจาก Launchpad หรือ Spotlight ได้เลย ไอคอนจะอยู่ที่แถบเมนูด้านบนด้วย</li>
+        </ol>
+        <div class="note">ถ้าขึ้นว่า "แอปเสียหาย" หรือ "ไม่สามารถตรวจสอบผู้พัฒนาได้" แปลว่ายังไม่ได้ทำข้อ 2</div>
+      </div>
+      <div class="ib">
+        <h3><svg><use href="#win"/></svg>Windows</h3>
+        <ol>
+          <li>เปิดไฟล์ <b>MRJOM-Download-Setup-x64.exe</b></li>
+          <li>ถ้าขึ้นหน้าจอสีน้ำเงิน <b>"Windows protected your PC"</b> ให้กด <b>More info</b> แล้วกด <b>Run anyway</b></li>
+          <li>เลือกตำแหน่งติดตั้ง กด Install แล้วเปิดใช้จากไอคอนบน Desktop หรือ Start Menu</li>
+        </ol>
+        <div class="note">บางเครื่องโปรแกรมแอนตี้ไวรัสอาจถามก่อนเปิด ให้กดอนุญาต — ตัวติดตั้งสร้างจากโค้ดเปิดใน repo นี้โดย GitHub Actions</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>คำถามที่พบบ่อย</h2>
+    <div class="faq">
+      <details><summary>"ความละเอียดต้นฉบับ" หมายถึงอะไร</summary><p>คือไฟล์คุณภาพสูงสุดที่แพลตฟอร์มเก็บไว้ (เช่น YouTube 4K) แอปจะเลือกสตรีมภาพและเสียงที่ดีที่สุดแล้วรวมเข้าด้วยกันโดยไม่บีบอัดใหม่ แต่ถ้าแพลตฟอร์มบีบอัดไว้ตั้งแต่ตอนอัปโหลด ไฟล์ที่ได้ก็จะเท่ากับที่แพลตฟอร์มเก็บไว้</p></details>
+      <details><summary>คลิปที่ต้องล็อกอินก่อนดูโหลดได้ไหม</summary><p>ได้ ในแอปเลือก "ล็อกอินผ่าน" เป็นเบราว์เซอร์ที่คุณล็อกอินบัญชีไว้ (Chrome, Safari, Edge ฯลฯ) แอปจะใช้การล็อกอินนั้นในเครื่องของคุณเท่านั้น</p></details>
+      <details><summary>เว็บไหนโหลดไม่ได้ ทำอย่างไร</summary><p>เปิด ตั้งค่า → อัปเดต yt-dlp เดี๋ยวนี้ เพราะแพลตฟอร์มเปลี่ยนระบบบ่อย (แอปอัปเดตเองวันละครั้งอยู่แล้ว) ถ้ายังไม่ได้ แจ้งได้ที่หน้า Issues ของ repo</p></details>
+      <details><summary>แอปส่งข้อมูลหรือไฟล์ออกไปที่ไหนไหม</summary><p>ไม่ การดาวน์โหลดและประมวลผลทั้งหมดทำในเครื่องของคุณ แอปเชื่อมต่อเฉพาะเว็บต้นทางของคลิป, GitHub (ตรวจเวอร์ชันใหม่) และ Cloudflare (เมื่อกดวัดความเร็วและดู IP สาธารณะ)</p></details>
+      <details><summary>ใช้กับคลิปของใครก็ได้หรือเปล่า</summary><p>ควรใช้เฉพาะกับคลิปที่หน่วยงานเป็นเจ้าของ มีสิทธิ์ใช้งาน หรือได้รับอนุญาตจากเจ้าของแล้ว และปฏิบัติตามเงื่อนไขของแต่ละแพลตฟอร์ม</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <span>MR.JOM Download · <span id="footVer"></span></span>
+    <span><a href="https://github.com/wudcc-web/mrjom-download" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/wudcc-web/mrjom-download/issues" target="_blank" rel="noopener">แจ้งปัญหา</a> · ใช้ <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>, <a href="https://ffmpeg.org" target="_blank" rel="noopener">FFmpeg</a>, <a href="https://www.electronjs.org" target="_blank" rel="noopener">Electron</a></span>
+  </footer>
+</div>
+
+<script>
+const REPO = 'wudcc-web/mrjom-download';
+const BASE = `https://github.com/${REPO}/releases/latest/download/`;
+const INFO = {
+  'mac-arm64': {file:'MRJOM-Download-mac-arm64.dmg', label:'ดาวน์โหลดสำหรับ Mac', sub:'ชิป Apple (M1–M4) · .dmg'},
+  'mac-x64':   {file:'MRJOM-Download-mac-x64.dmg',   label:'ดาวน์โหลดสำหรับ Mac', sub:'ชิป Intel · .dmg'},
+  'win-x64':   {file:'MRJOM-Download-Setup-x64.exe', label:'ดาวน์โหลดสำหรับ Windows', sub:'Windows 10 / 11 · .exe'},
+};
+const mb = b => (b/1048576).toFixed(0) + ' MB';
+
+async function detect() {
+  const ua = navigator.userAgent;
+  if (/Windows/i.test(ua)) return 'win-x64';
+  if (/Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua)) {
+    try {
+      if (navigator.userAgentData?.getHighEntropyValues) {
+        const v = await navigator.userAgentData.getHighEntropyValues(['architecture']);
+        if (v.architecture === 'x86') return 'mac-x64';
+        if (v.architecture === 'arm') return 'mac-arm64';
+      }
+      // Safari/Firefox: Apple GPU name reveals Apple Silicon
+      const gl = document.createElement('canvas').getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+      if (/Intel|AMD|Radeon|NVIDIA/i.test(r)) return 'mac-x64';
+    } catch {}
+    return 'mac-arm64';
+  }
+  return null;
+}
+
+(async () => {
+  const k = await detect();
+  if (k) {
+    const i = INFO[k];
+    const btn = document.getElementById('mainBtn');
+    btn.href = BASE + i.file;
+    document.getElementById('mainLbl').textContent = i.label;
+    document.getElementById('mainSub').textContent = i.sub;
+    document.querySelector(`.dlc[data-k="${k}"]`)?.classList.add('rec');
+  }
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {headers:{accept:'application/vnd.github+json'}});
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    const ver = j.tag_name, date = new Date(j.published_at).toLocaleDateString('th-TH', {day:'numeric', month:'long', year:'numeric'});
+    let total = 0;
+    for (const a of j.assets || []) {
+      total += a.download_count || 0;
+      for (const [key, i] of Object.entries(INFO)) if (a.name === i.file) {
+        document.querySelector(`.dlc[data-k="${key}"] [data-f]`).textContent = `${a.name} · ${mb(a.size)}`;
+        if (key === k) document.getElementById('mainSub').textContent = `${i.sub} · ${mb(a.size)}`;
+      }
+    }
+    document.getElementById('relMeta').textContent = `เวอร์ชัน ${ver} · ออกเมื่อ ${date}` + (total ? ` · ดาวน์โหลดแล้ว ${total.toLocaleString('th-TH')} ครั้ง` : '');
+    document.getElementById('footVer').textContent = ver;
+  } catch {
+    document.getElementById('relMeta').innerHTML = `<a href="https://github.com/${REPO}/releases/latest" style="color:#b7a4ff">ดูเวอร์ชันล่าสุดบน GitHub</a>`;
+  }
+})();
+
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+  navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(() => { b.textContent = 'คัดลอกแล้ว ✓'; setTimeout(() => b.textContent = 'คัดลอก', 1600); });
+});
+</script>
+</body>
+</html>

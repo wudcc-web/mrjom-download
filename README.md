@@ -4,13 +4,15 @@
 
 ## ดาวน์โหลด
 
-ไปที่ **[Releases ล่าสุด](https://github.com/wudcc-web/mrjom-download/releases/latest)** แล้วเลือกไฟล์ตามเครื่อง
+**หน้าเว็บดาวน์โหลด: https://wudcc-web.github.io/mrjom-download/**
+
+หรือไปที่ **[Releases ล่าสุด](https://github.com/wudcc-web/mrjom-download/releases/latest)** แล้วเลือกไฟล์ตามเครื่อง
 
 | เครื่อง | ไฟล์ |
 |---|---|
-| Mac ชิป Apple (M1–M4) | `MRJOM-Download-<เวอร์ชัน>-mac-arm64.dmg` |
-| Mac ชิป Intel | `MRJOM-Download-<เวอร์ชัน>-mac-x64.dmg` |
-| Windows 10/11 | `MRJOM-Download-Setup-<เวอร์ชัน>-x64.exe` |
+| Mac ชิป Apple (M1–M4) | [MRJOM-Download-mac-arm64.dmg](https://github.com/wudcc-web/mrjom-download/releases/latest/download/MRJOM-Download-mac-arm64.dmg) |
+| Mac ชิป Intel | [MRJOM-Download-mac-x64.dmg](https://github.com/wudcc-web/mrjom-download/releases/latest/download/MRJOM-Download-mac-x64.dmg) |
+| Windows 10/11 | [MRJOM-Download-Setup-x64.exe](https://github.com/wudcc-web/mrjom-download/releases/latest/download/MRJOM-Download-Setup-x64.exe) |
 
 ### ติดตั้งบน Mac
 1. เปิดไฟล์ `.dmg` แล้วลาก **MR.JOM Download** ไปไว้ในโฟลเดอร์ **Applications**
@@ -39,6 +41,8 @@ npm install
 node scripts/fetch-bins.js        # โหลด yt-dlp + FFmpeg ของเครื่องนี้ลง bin/current
 npm start
 ```
-ออกเวอร์ชันใหม่: แก้ `version` ใน `package.json` แล้ว push tag เช่น `git tag v3.0.1 && git push --tags` — GitHub Actions จะสร้าง .dmg / .exe และขึ้น Releases ให้เอง
+ออกเวอร์ชันใหม่: GitHub → Releases → Draft a new release → สร้าง tag เช่น `v3.0.1` → Publish — GitHub Actions จะสร้าง .dmg / .exe แล้วแนบเข้า Release ให้เอง (เลขเวอร์ชันของแอปใช้ตาม tag)
+
+หน้าเว็บดาวน์โหลดอยู่ในโฟลเดอร์ `docs/` (GitHub Pages)
 
 เครื่องมือที่ใช้: [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [FFmpeg](https://ffmpeg.org) (GPL), [Electron](https://www.electronjs.org) (MIT)
